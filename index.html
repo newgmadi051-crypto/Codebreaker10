@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Codeword</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;font-family:'Inter',sans-serif}
+body{
+  margin:0;
+  min-height:100vh;
+  background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#eafcff;
+}
+.app{
+  width:95%;
+  max-width:420px;
+  background:#0a0f14;
+  border-radius:22px;
+  padding:22px 20px 90px;
+  box-shadow:0 0 30px rgba(0,234,255,.25);
+}
+h1{text-align:center;margin:0 0 16px}
+label{font-size:13px;opacity:.8;margin-top:14px;display:block}
+input,textarea{
+  width:100%;
+  margin-top:6px;
+  padding:14px;
+  border-radius:14px;
+  border:1px solid rgba(0,234,255,.35);
+  background:#000;
+  color:#eafcff;
+  outline:none;
+  font-size:14px;
+}
+textarea{min-height:100px;resize:none}
+.bar{
+  position:fixed;
+  bottom:16px;
+  left:50%;
+  transform:translateX(-50%);
+  width:95%;
+  max-width:420px;
+  display:flex;
+  gap:12px;
+}
+.bar button{
+  flex:1;
+  padding:14px;
+  border:none;
+  border-radius:18px;
+  background:linear-gradient(135deg,#00eaff,#0066ff);
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <h1>Codeword</h1>
+
+  <label>Code Language (Password)</label>
+  <input id="pass" placeholder="Example: LOVE">
+
+  <label>Message</label>
+  <textarea id="input" placeholder="Write or paste message"></textarea>
+
+  <label>Result (safe to copy)</label>
+  <textarea id="output" placeholder="Encoded / Decoded text"></textarea>
+</div>
+
+<div class="bar">
+  <button onclick="encode()">Encode</button>
+  <button onclick="decode()">Decode</button>
+</div>
+
+<script>
+function makeShift(p){
+  let s=0;
+  for(let c of p) s+=c.charCodeAt(0);
+  return s%256;
+}
+
+function xor(text,shift){
+  let r="";
+  for(let c of text){
+    r+=String.fromCharCode(c.charCodeAt(0)^shift);
+  }
+  return r;
+}
+
+function encode(){
+  if(!pass.value) return alert("Enter code language");
+  let shift = makeShift(pass.value);
+  let encrypted = xor(input.value,shift);
+  let safe = btoa(encrypted); // BASE64 SAFE
+  output.value = safe;
+  navigator.clipboard.writeText(safe);
+}
+
+function decode(){
+  if(!pass.value) return alert("Enter code language");
+  try{
+    let shift = makeShift(pass.value);
+    let decoded = atob(input.value);
+    output.value = xor(decoded,shift);
+    navigator.clipboard.writeText(output.value);
+  }catch{
+    alert("Wrong password or broken message");
+  }
+}
+</script>
+
+</body>
+</html>
